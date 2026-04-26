@@ -5,304 +5,167 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>食材管理 & 菜谱推荐</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f5f4f0;
+  color: #1a1a1a;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+.container { max-width: 700px; margin: 0 auto; }
+h1 { font-size: 22px; font-weight: 500; margin-bottom: 0.25rem; }
+.subtitle { font-size: 14px; color: #888; margin-bottom: 2rem; }
+.card {
+  background: #fff;
+  border-radius: 12px;
+  border: 0.5px solid rgba(0,0,0,0.1);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-size: 12px; font-weight: 500; color: #888;
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
+}
+.input-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+input[type="text"], input[type="number"] {
+  padding: 8px 12px; border: 0.5px solid rgba(0,0,0,0.2);
+  border-radius: 8px; font-size: 14px; background: #fff; color: #1a1a1a;
+  outline: none; transition: border-color 0.15s;
+}
+input[type="text"] { flex: 1; min-width: 120px; }
+input[type="number"] { width: 70px; }
+input:focus { border-color: rgba(0,0,0,0.4); }
+select {
+  padding: 8px 10px; border: 0.5px solid rgba(0,0,0,0.2);
+  border-radius: 8px; font-size: 13px; background: #fff; color: #1a1a1a;
+  outline: none; cursor: pointer;
+}
+button.add-btn {
+  padding: 8px 16px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.2);
+  background: #1a1a1a; color: #fff; font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; transition: opacity 0.15s;
+}
+button.add-btn:hover { opacity: 0.8; }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #f5f4f0;
-    color: #1a1a1a;
-    min-height: 100vh;
-    padding: 2rem 1rem;
-  }
+/* Tabs */
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.tab-btn {
+  padding: 6px 14px; border-radius: 20px; border: 0.5px solid rgba(0,0,0,0.15);
+  background: #fff; color: #888; font-size: 13px; cursor: pointer; transition: all 0.15s;
+}
+.tab-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; font-weight: 500; }
 
-  .container {
-    max-width: 680px;
-    margin: 0 auto;
-  }
+/* Inventory table */
+.inventory-table { width: 100%; border-collapse: collapse; }
+.inventory-table th {
+  font-size: 11px; color: #aaa; font-weight: 500; text-align: left;
+  padding: 6px 8px; border-bottom: 0.5px solid rgba(0,0,0,0.08);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.inventory-table td { padding: 10px 8px; border-bottom: 0.5px solid rgba(0,0,0,0.05); font-size: 14px; vertical-align: middle; }
+.inventory-table tr:last-child td { border-bottom: none; }
+.inventory-table tr:hover td { background: #fafaf8; }
 
-  h1 {
-    font-size: 22px;
-    font-weight: 500;
-    margin-bottom: 0.25rem;
-  }
+.type-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 500;
+}
+.tag-can   { background: #dbeafe; color: #1e40af; }
+.tag-fresh { background: #dcfce7; color: #166534; }
+.tag-dry   { background: #fef3c7; color: #92400e; }
+.tag-sauce { background: #fce7f3; color: #9d174d; }
+.tag-other { background: #ede9fe; color: #4c1d95; }
 
-  .subtitle {
-    font-size: 14px;
-    color: #888;
-    margin-bottom: 2rem;
-  }
+.qty-controls { display: flex; align-items: center; gap: 6px; }
+.qty-btn {
+  width: 26px; height: 26px; border-radius: 50%; border: 0.5px solid rgba(0,0,0,0.2);
+  background: #fff; font-size: 15px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; line-height: 1;
+  transition: background 0.15s;
+}
+.qty-btn:hover { background: #f5f4f0; }
+.qty-num { font-size: 14px; font-weight: 500; min-width: 24px; text-align: center; }
+.qty-zero { color: #ef4444; }
+.unit-label { font-size: 12px; color: #aaa; }
 
-  .card {
-    background: #fff;
-    border-radius: 12px;
-    border: 0.5px solid rgba(0,0,0,0.1);
-    padding: 1.25rem;
-    margin-bottom: 1rem;
-  }
+.del-btn {
+  padding: 4px 10px; border-radius: 6px; border: 0.5px solid rgba(0,0,0,0.1);
+  background: #fff; color: #aaa; font-size: 12px; cursor: pointer;
+}
+.del-btn:hover { color: #ef4444; border-color: #ef4444; }
 
-  .section-title {
-    font-size: 12px;
-    font-weight: 500;
-    color: #888;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 10px;
-  }
+.empty-state { text-align: center; padding: 2rem; color: #aaa; font-size: 14px; }
 
-  .input-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
+/* Log */
+.log-list { max-height: 220px; overflow-y: auto; }
+.log-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 0.5px solid rgba(0,0,0,0.05); font-size: 13px;
+}
+.log-item:last-child { border-bottom: none; }
+.log-action { color: #555; }
+.log-time { color: #bbb; font-size: 11px; }
+.log-badge-use { color: #dc2626; font-weight: 500; }
+.log-badge-add { color: #16a34a; font-weight: 500; }
 
-  input[type="text"] {
-    flex: 1;
-    padding: 8px 12px;
-    border: 0.5px solid rgba(0,0,0,0.2);
-    border-radius: 8px;
-    font-size: 14px;
-    background: #fff;
-    color: #1a1a1a;
-    outline: none;
-    transition: border-color 0.15s;
-  }
+/* Cuisine */
+.cuisine-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.cuisine-btn {
+  padding: 7px 16px; border-radius: 20px; border: 0.5px solid rgba(0,0,0,0.15);
+  background: #fff; color: #888; font-size: 13px; cursor: pointer; transition: all 0.15s;
+}
+.cuisine-btn:hover { background: #f5f4f0; }
+.cuisine-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; font-weight: 500; }
 
-  input[type="text"]:focus {
-    border-color: rgba(0,0,0,0.4);
-  }
+/* API */
+.api-section {
+  border: 0.5px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 12px;
+  margin-bottom: 12px; background: #f9f8f5;
+}
+.api-section label { font-size: 12px; color: #888; display: block; margin-bottom: 6px; }
+.api-row { display: flex; gap: 8px; }
+.api-row input { flex: 1; font-family: monospace; font-size: 12px; }
+button.save-key-btn {
+  padding: 8px 14px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.2);
+  background: #fff; font-size: 13px; cursor: pointer;
+}
+.key-status { font-size: 12px; margin-top: 6px; color: #166534; }
 
-  select {
-    padding: 8px 10px;
-    border: 0.5px solid rgba(0,0,0,0.2);
-    border-radius: 8px;
-    font-size: 13px;
-    background: #fff;
-    color: #1a1a1a;
-    outline: none;
-    cursor: pointer;
-  }
+.generate-btn {
+  width: 100%; padding: 13px; border-radius: 10px; border: none;
+  background: #1a1a1a; color: #fff; font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.generate-btn:hover { opacity: 0.85; }
+.generate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  button.add-btn {
-    padding: 8px 16px;
-    border-radius: 8px;
-    border: 0.5px solid rgba(0,0,0,0.2);
-    background: #1a1a1a;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: opacity 0.15s;
-  }
+/* Results */
+.result-box {
+  background: #fff; border-radius: 12px; border: 0.5px solid rgba(0,0,0,0.1);
+  padding: 1.25rem; margin-top: 1rem; display: none;
+}
+.result-box h2 { font-size: 16px; font-weight: 500; margin-bottom: 1rem; }
+.recipe-card {
+  border: 0.5px solid rgba(0,0,0,0.1); border-radius: 10px;
+  padding: 1rem; margin-bottom: 10px; background: #fafaf8;
+}
+.recipe-name { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.recipe-ingredients { font-size: 13px; color: #555; margin-bottom: 8px; }
+.recipe-steps { font-size: 13px; color: #333; line-height: 1.7; white-space: pre-wrap; }
+.divider { border: none; border-top: 0.5px solid rgba(0,0,0,0.08); margin: 8px 0; }
+.loading-text { text-align: center; color: #888; font-size: 14px; padding: 1rem 0; }
 
-  button.add-btn:hover { opacity: 0.8; }
-
-  .tag-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    min-height: 40px;
-    padding: 10px;
-    border: 0.5px solid rgba(0,0,0,0.1);
-    border-radius: 8px;
-    background: #f9f8f5;
-  }
-
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  .tag-can   { background: #dbeafe; color: #1e40af; }
-  .tag-fresh { background: #dcfce7; color: #166534; }
-  .tag-dry   { background: #fef3c7; color: #92400e; }
-  .tag-sauce { background: #fce7f3; color: #9d174d; }
-  .tag-other { background: #ede9fe; color: #4c1d95; }
-
-  .tag-remove {
-    cursor: pointer;
-    font-size: 12px;
-    opacity: 0.5;
-    line-height: 1;
-  }
-  .tag-remove:hover { opacity: 1; }
-
-  .empty-hint {
-    font-size: 13px;
-    color: #aaa;
-    align-self: center;
-  }
-
-  .cuisine-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .cuisine-btn {
-    padding: 7px 16px;
-    border-radius: 20px;
-    border: 0.5px solid rgba(0,0,0,0.15);
-    background: #fff;
-    color: #888;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-
-  .cuisine-btn:hover { background: #f5f4f0; }
-
-  .cuisine-btn.active {
-    background: #1a1a1a;
-    color: #fff;
-    border-color: #1a1a1a;
-    font-weight: 500;
-  }
-
-  .api-section {
-    border: 0.5px solid rgba(0,0,0,0.1);
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 12px;
-    background: #f9f8f5;
-  }
-
-  .api-section label {
-    font-size: 12px;
-    color: #888;
-    display: block;
-    margin-bottom: 6px;
-  }
-
-  .api-row {
-    display: flex;
-    gap: 8px;
-  }
-
-  .api-row input {
-    flex: 1;
-    font-family: monospace;
-    font-size: 12px;
-  }
-
-  button.save-key-btn {
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 0.5px solid rgba(0,0,0,0.2);
-    background: #fff;
-    font-size: 13px;
-    cursor: pointer;
-  }
-
-  button.save-key-btn:hover { background: #f5f4f0; }
-
-  .key-status {
-    font-size: 12px;
-    margin-top: 6px;
-    color: #166534;
-  }
-
-  .generate-btn {
-    width: 100%;
-    padding: 13px;
-    border-radius: 10px;
-    border: none;
-    background: #1a1a1a;
-    color: #fff;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: opacity 0.15s;
-  }
-
-  .generate-btn:hover { opacity: 0.85; }
-  .generate-btn:active { transform: scale(0.99); }
-  .generate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .result-box {
-    background: #fff;
-    border-radius: 12px;
-    border: 0.5px solid rgba(0,0,0,0.1);
-    padding: 1.25rem;
-    margin-top: 1rem;
-    display: none;
-  }
-
-  .result-box h2 {
-    font-size: 16px;
-    font-weight: 500;
-    margin-bottom: 1rem;
-    color: #1a1a1a;
-  }
-
-  .recipe-card {
-    border: 0.5px solid rgba(0,0,0,0.1);
-    border-radius: 10px;
-    padding: 1rem;
-    margin-bottom: 10px;
-    background: #fafaf8;
-  }
-
-  .recipe-name {
-    font-size: 15px;
-    font-weight: 500;
-    margin-bottom: 6px;
-  }
-
-  .recipe-ingredients {
-    font-size: 13px;
-    color: #555;
-    margin-bottom: 8px;
-  }
-
-  .recipe-steps {
-    font-size: 13px;
-    color: #333;
-    line-height: 1.7;
-    white-space: pre-wrap;
-  }
-
-  .loading-text {
-    text-align: center;
-    color: #888;
-    font-size: 14px;
-    padding: 1rem 0;
-  }
-
-  .count-pill {
-    display: inline-block;
-    background: #dbeafe;
-    color: #1e40af;
-    font-size: 11px;
-    font-weight: 500;
-    padding: 2px 8px;
-    border-radius: 20px;
-    margin-left: 6px;
-  }
-
-  .divider {
-    border: none;
-    border-top: 0.5px solid rgba(0,0,0,0.08);
-    margin: 1rem 0;
-  }
-
-  @media (max-width: 480px) {
-    .input-row { flex-wrap: wrap; }
-    .input-row input { min-width: 0; }
-  }
+.low-stock { background: #fff7ed; }
+.out-stock { background: #fef2f2; }
 </style>
 </head>
 <body>
-
 <div class="container">
-  <h1>食材管理 & 菜谱推荐</h1>
-  <p class="subtitle">输入你的食材，AI 帮你想今天吃什么</p>
+  <h1>🥫 食材库存管理</h1>
+  <p class="subtitle">记录食材、追踪消耗、AI推荐菜谱</p>
 
+  <!-- API Key -->
   <div class="card">
     <p class="section-title">Anthropic API Key</p>
     <div class="api-section">
@@ -316,13 +179,11 @@
     <p style="font-size: 12px; color: #aaa;">没有 API Key？去 <a href="https://console.anthropic.com" target="_blank" style="color:#1e40af;">console.anthropic.com</a> 注册获取</p>
   </div>
 
+  <!-- Add ingredient -->
   <div class="card">
-    <p class="section-title">
-      我的食材
-      <span class="count-pill" id="count-pill" style="display:none"></span>
-    </p>
+    <p class="section-title">添加食材</p>
     <div class="input-row">
-      <input type="text" id="ingredient-input" placeholder="输入食材名称，如：金枪鱼罐头" />
+      <input type="text" id="ingredient-input" placeholder="食材名称，如：金枪鱼罐头" />
       <select id="type-select">
         <option value="can">罐头</option>
         <option value="fresh">新鲜食材</option>
@@ -330,13 +191,40 @@
         <option value="sauce">酱料/调料</option>
         <option value="other">其他</option>
       </select>
+      <input type="number" id="qty-input" value="1" min="1" max="999" placeholder="数量" />
+      <select id="unit-select">
+        <option value="个">个</option>
+        <option value="罐">罐</option>
+        <option value="袋">袋</option>
+        <option value="瓶">瓶</option>
+        <option value="盒">盒</option>
+        <option value="包">包</option>
+        <option value="克">克</option>
+      </select>
       <button class="add-btn" onclick="addIngredient()">添加</button>
-    </div>
-    <div class="tag-grid" id="tag-grid">
-      <span class="empty-hint">还没有食材，试着添加几个吧</span>
     </div>
   </div>
 
+  <!-- Inventory -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <p class="section-title" style="margin:0;">库存清单 <span id="count-badge" style="font-size:12px;color:#aaa;font-weight:normal;text-transform:none;letter-spacing:0;"></span></p>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="setFilter('all', this)">全部</button>
+        <button class="tab-btn" onclick="setFilter('low', this)">⚠️ 不足</button>
+        <button class="tab-btn" onclick="setFilter('out', this)">❌ 用完</button>
+      </div>
+    </div>
+    <div id="inventory-container"></div>
+  </div>
+
+  <!-- Log -->
+  <div class="card" id="log-card" style="display:none;">
+    <p class="section-title">消耗 & 补货记录</p>
+    <div class="log-list" id="log-list"></div>
+  </div>
+
+  <!-- Cuisine -->
   <div class="card">
     <p class="section-title">菜系偏好</p>
     <div class="cuisine-row">
@@ -358,7 +246,9 @@
 
 <script>
 let ingredients = [];
-let selectedCuisines = new Set(['中餐', '西餐', '日韩料理', '东南亚', '随便都行']);
+let log = [];
+let selectedCuisines = new Set(['中餐','西餐','日韩料理','东南亚','随便都行']);
+let currentFilter = 'all';
 
 const typeMap = {
   can:   { label: '罐头',   cls: 'tag-can' },
@@ -369,16 +259,72 @@ const typeMap = {
 };
 
 window.addEventListener('load', () => {
-  const saved = localStorage.getItem('pantry_ingredients');
-  if (saved) {
-    try { ingredients = JSON.parse(saved); renderTags(); } catch(e) {}
-  }
+  const saved = localStorage.getItem('pantry_v2');
+  if (saved) { try { const d = JSON.parse(saved); ingredients = d.ingredients||[]; log = d.log||[]; } catch(e){} }
   const key = localStorage.getItem('anthropic_api_key');
-  if (key) {
-    document.getElementById('api-key-input').value = key;
-    document.getElementById('key-status').textContent = 'API Key 已保存';
-  }
+  if (key) { document.getElementById('api-key-input').value = key; document.getElementById('key-status').textContent = 'API Key 已保存'; }
+  renderAll();
 });
+
+function save() {
+  localStorage.setItem('pantry_v2', JSON.stringify({ ingredients, log }));
+}
+
+function addIngredient() {
+  const input = document.getElementById('ingredient-input');
+  const type = document.getElementById('type-select').value;
+  const qty = parseInt(document.getElementById('qty-input').value) || 1;
+  const unit = document.getElementById('unit-select').value;
+  const name = input.value.trim();
+  if (!name) return;
+
+  const existing = ingredients.find(i => i.name === name);
+  if (existing) {
+    existing.qty += qty;
+    addLog('add', name, qty, unit);
+  } else {
+    ingredients.push({ name, type, qty, unit });
+    addLog('add', name, qty, unit);
+  }
+  input.value = '';
+  document.getElementById('qty-input').value = 1;
+  save();
+  renderAll();
+}
+
+document.getElementById('ingredient-input').addEventListener('keydown', e => { if (e.key === 'Enter') addIngredient(); });
+
+function changeQty(name, delta) {
+  const ing = ingredients.find(i => i.name === name);
+  if (!ing) return;
+  const newQty = Math.max(0, ing.qty + delta);
+  const diff = newQty - ing.qty;
+  ing.qty = newQty;
+  if (diff !== 0) addLog(diff < 0 ? 'use' : 'add', name, Math.abs(diff), ing.unit);
+  save();
+  renderAll();
+}
+
+function removeIngredient(name) {
+  if (!confirm('确认删除「' + name + '」？')) return;
+  ingredients = ingredients.filter(i => i.name !== name);
+  save();
+  renderAll();
+}
+
+function addLog(action, name, qty, unit) {
+  const now = new Date();
+  const timeStr = now.getMonth()+1 + '/' + now.getDate() + ' ' + now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  log.unshift({ action, name, qty, unit, time: timeStr });
+  if (log.length > 100) log = log.slice(0, 100);
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderInventory();
+}
 
 function saveKey() {
   const key = document.getElementById('api-key-input').value.trim();
@@ -387,66 +333,75 @@ function saveKey() {
   document.getElementById('key-status').textContent = 'API Key 已保存';
 }
 
-function addIngredient() {
-  const input = document.getElementById('ingredient-input');
-  const type = document.getElementById('type-select').value;
-  const name = input.value.trim();
-  if (!name) return;
-  if (ingredients.find(i => i.name === name)) { input.value = ''; return; }
-  ingredients.push({ name, type });
-  input.value = '';
-  saveIngredients();
-  renderTags();
-}
-
-document.getElementById('ingredient-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') addIngredient();
-});
-
-function removeIngredient(name) {
-  ingredients = ingredients.filter(i => i.name !== name);
-  saveIngredients();
-  renderTags();
-}
-
-function saveIngredients() {
-  localStorage.setItem('pantry_ingredients', JSON.stringify(ingredients));
-}
-
-function renderTags() {
-  const grid = document.getElementById('tag-grid');
-  const pill = document.getElementById('count-pill');
-  grid.innerHTML = '';
-  if (ingredients.length === 0) {
-    grid.innerHTML = '<span class="empty-hint">还没有食材，试着添加几个吧</span>';
-    pill.style.display = 'none';
-    return;
-  }
-  pill.style.display = 'inline-block';
-  pill.textContent = ingredients.length + ' 种';
-  ingredients.forEach(ing => {
-    const t = typeMap[ing.type];
-    const tag = document.createElement('span');
-    tag.className = 'tag ' + t.cls;
-    const safeName = ing.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    tag.innerHTML = ing.name + ' <span class="tag-remove" onclick="removeIngredient(\'' + safeName + '\')">&times;</span>';
-    grid.appendChild(tag);
-  });
-}
-
 function toggleCuisine(btn) {
   const c = btn.textContent.trim();
-  if (selectedCuisines.has(c)) {
-    selectedCuisines.delete(c);
-    btn.classList.remove('active');
-  } else {
-    selectedCuisines.add(c);
-    btn.classList.add('active');
+  if (selectedCuisines.has(c)) { selectedCuisines.delete(c); btn.classList.remove('active'); }
+  else { selectedCuisines.add(c); btn.classList.add('active'); }
+}
+
+function renderAll() { renderInventory(); renderLog(); }
+
+function renderInventory() {
+  const container = document.getElementById('inventory-container');
+  const badge = document.getElementById('count-badge');
+
+  let filtered = ingredients;
+  if (currentFilter === 'low') filtered = ingredients.filter(i => i.qty === 1);
+  if (currentFilter === 'out') filtered = ingredients.filter(i => i.qty === 0);
+
+  badge.textContent = ingredients.length + ' 种食材';
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty-state">' + (ingredients.length === 0 ? '还没有食材，在上方添加吧！' : '没有符合条件的食材') + '</div>';
+    return;
   }
+
+  const rows = filtered.map(ing => {
+    const t = typeMap[ing.type] || typeMap.other;
+    const rowCls = ing.qty === 0 ? 'out-stock' : ing.qty === 1 ? 'low-stock' : '';
+    const qtyColor = ing.qty === 0 ? 'qty-zero' : '';
+    const safeName = ing.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<tr class="${rowCls}">
+      <td><strong>${ing.name}</strong></td>
+      <td><span class="type-badge ${t.cls}">${t.label}</span></td>
+      <td>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty('${safeName}',-1)">−</button>
+          <span class="qty-num ${qtyColor}">${ing.qty}</span>
+          <button class="qty-btn" onclick="changeQty('${safeName}',1)">+</button>
+          <span class="unit-label">${ing.unit}</span>
+        </div>
+      </td>
+      <td><button class="del-btn" onclick="removeIngredient('${safeName}')">删除</button></td>
+    </tr>`;
+  }).join('');
+
+  container.innerHTML = `<table class="inventory-table">
+    <thead><tr><th>食材</th><th>类型</th><th>库存</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function renderLog() {
+  const card = document.getElementById('log-card');
+  const list = document.getElementById('log-list');
+  if (log.length === 0) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  list.innerHTML = log.slice(0, 30).map(l => {
+    const badge = l.action === 'use'
+      ? `<span class="log-badge-use">−${l.qty}${l.unit}</span>`
+      : `<span class="log-badge-add">+${l.qty}${l.unit}</span>`;
+    const verb = l.action === 'use' ? '使用了' : '补入了';
+    return `<div class="log-item">
+      <span class="log-action">${verb} <strong>${l.name}</strong> ${badge}</span>
+      <span class="log-time">${l.time}</span>
+    </div>`;
+  }).join('');
 }
 
 async function findRecipes() {
-  if (ingredients.length === 0) { alert('请先添加一些食材！'); return; }
+  const available = ingredients.filter(i => i.qty > 0);
+  if (available.length === 0) { alert('所有食材都用完了，请先补货！'); return; }
   const apiKey = localStorage.getItem('anthropic_api_key');
   if (!apiKey) { alert('请先输入并保存你的 Anthropic API Key！'); return; }
 
@@ -460,20 +415,19 @@ async function findRecipes() {
   content.innerHTML = '<p class="loading-text">AI 正在思考，请稍候...</p>';
 
   const byType = {};
-  ingredients.forEach(i => {
-    const label = typeMap[i.type].label;
+  available.forEach(i => {
+    const label = typeMap[i.type]?.label || '其他';
     if (!byType[label]) byType[label] = [];
-    byType[label].push(i.name);
+    byType[label].push(i.name + '(' + i.qty + i.unit + ')');
   });
-
-  let ingList = Object.entries(byType).map(([type, names]) => type + '：' + names.join('、')).join('；');
-  const cuisines = Array.from(selectedCuisines).filter(c => c !== '随便都行');
+  const ingList = Object.entries(byType).map(([t,ns]) => t+'：'+ns.join('、')).join('；');
+  const cuisines = Array.from(selectedCuisines).filter(c => c!=='随便都行');
   const cuisineStr = cuisines.length > 0 ? cuisines.join('、') : '任意菜系';
 
-  const prompt = `我有以下食材：${ingList}。
-请根据这些食材推荐4道菜谱（${cuisineStr}都可以），中西餐都欢迎。
+  const prompt = `我家食材库存如下：${ingList}。
+请根据这些食材推荐4道菜谱（${cuisineStr}），中西餐都欢迎。
 要求：
-1. 尽量优先消耗罐头类食材
+1. 尽量优先消耗罐头类食材，以及库存较多的食材
 2. 每道菜格式如下：
 【菜名】
 用到的食材：xxx
@@ -496,15 +450,9 @@ async function findRecipes() {
         messages: [{ role: 'user', content: prompt }]
       })
     });
-
-    if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.error?.message || '请求失败');
-    }
-
+    if (!response.ok) { const err = await response.json(); throw new Error(err.error?.message || '请求失败'); }
     const data = await response.json();
-    const text = data.content?.[0]?.text || '';
-    renderRecipes(text);
+    renderRecipes(data.content?.[0]?.text || '');
   } catch (err) {
     content.innerHTML = '<p style="color:#991b1b;font-size:14px;">出错了：' + err.message + '</p>';
   } finally {
@@ -516,10 +464,7 @@ async function findRecipes() {
 function renderRecipes(text) {
   const content = document.getElementById('recipes-content');
   const blocks = text.split('---').map(b => b.trim()).filter(Boolean);
-  if (blocks.length === 0) {
-    content.innerHTML = '<p style="font-size:14px;color:#555;">' + text + '</p>';
-    return;
-  }
+  if (blocks.length === 0) { content.innerHTML = '<p style="font-size:14px;color:#555;">' + text + '</p>'; return; }
   content.innerHTML = '';
   blocks.forEach(block => {
     const card = document.createElement('div');
@@ -533,8 +478,7 @@ function renderRecipes(text) {
       <p class="recipe-name">${name}</p>
       ${ingMatch ? '<p class="recipe-ingredients">用到：' + ingMatch[1].trim() + '</p>' : ''}
       <hr class="divider">
-      <p class="recipe-steps">${stepsMatch ? stepsMatch[1].trim() : body}</p>
-    `;
+      <p class="recipe-steps">${stepsMatch ? stepsMatch[1].trim() : body}</p>`;
     content.appendChild(card);
   });
 }
